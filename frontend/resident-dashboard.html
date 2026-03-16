@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Resident Dashboard – Hostel Management</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="resident-dashboard.html">
+        <i class="bi bi-building me-2"></i>Resident Portal
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link active" href="resident-dashboard.html"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="resident-complaints.html"><i class="bi bi-exclamation-circle me-1"></i>My Complaints</a></li>
+          <li class="nav-item"><a class="nav-link" href="resident-payments.html"><i class="bi bi-credit-card me-1"></i>My Payments</a></li>
+        </ul>
+        <div class="d-flex align-items-center text-white">
+          <i class="bi bi-person-circle me-2 fs-5"></i>
+          <span id="residentName" class="me-3 fw-semibold"></span>
+          <button class="btn btn-outline-light btn-sm" onclick="residentLogout()">
+            <i class="bi bi-box-arrow-right me-1"></i>Logout
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid mt-4 px-4">
+    <div class="mb-4">
+      <h4 class="fw-bold mb-0">Welcome, <span id="welcomeName"></span>! 👋</h4>
+      <p class="text-muted small mb-0">Here is your hostel information</p>
+    </div>
+
+    <!-- Resident Info Card -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <div class="stat-icon bg-success-subtle text-success">
+                <i class="bi bi-person-circle fs-3"></i>
+              </div>
+              <div>
+                <div class="text-muted small">Resident Name</div>
+                <div class="fw-bold fs-6" id="infoName">—</div>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <div class="stat-icon bg-primary-subtle text-primary">
+                <i class="bi bi-envelope fs-3"></i>
+              </div>
+              <div>
+                <div class="text-muted small">Email</div>
+                <div class="fw-bold fs-6" id="infoEmail">—</div>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <div class="stat-icon bg-warning-subtle text-warning">
+                <i class="bi bi-telephone fs-3"></i>
+              </div>
+              <div>
+                <div class="text-muted small">Phone</div>
+                <div class="fw-bold fs-6" id="infoPhone">—</div>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+              <div class="stat-icon bg-info-subtle text-info">
+                <i class="bi bi-door-open fs-3"></i>
+              </div>
+              <div>
+                <div class="text-muted small">Room Number</div>
+                <div class="fw-bold fs-6" id="infoRoom">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="col-md-8">
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-danger-subtle text-danger">
+                  <i class="bi bi-exclamation-circle fs-3"></i>
+                </div>
+                <div>
+                  <div class="text-muted small">My Complaints</div>
+                  <div class="fw-bold fs-4" id="totalComplaints">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-success-subtle text-success">
+                  <i class="bi bi-check-circle fs-3"></i>
+                </div>
+                <div>
+                  <div class="text-muted small">Resolved</div>
+                  <div class="fw-bold fs-4" id="resolvedComplaints">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-warning-subtle text-warning">
+                  <i class="bi bi-credit-card fs-3"></i>
+                </div>
+                <div>
+                  <div class="text-muted small">Pending Payments</div>
+                  <div class="fw-bold fs-4" id="pendingPayments">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon bg-primary-subtle text-primary">
+                  <i class="bi bi-cash-stack fs-3"></i>
+                </div>
+                <div>
+                  <div class="text-muted small">Total Paid</div>
+                  <div class="fw-bold fs-4" id="totalPaid">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row g-3">
+      <div class="col-md-6">
+        <a href="resident-complaints.html" class="card border-0 shadow-sm text-decoration-none text-dark quick-link-card">
+          <div class="card-body text-center py-4">
+            <i class="bi bi-plus-circle fs-2 text-danger mb-2"></i>
+            <div class="fw-semibold">Raise New Complaint</div>
+            <div class="text-muted small">Report an issue in your room</div>
+          </div>
+        </a>
+      </div>
+      <div class="col-md-6">
+        <a href="resident-payments.html" class="card border-0 shadow-sm text-decoration-none text-dark quick-link-card">
+          <div class="card-body text-center py-4">
+            <i class="bi bi-receipt fs-2 text-success mb-2"></i>
+            <div class="fw-semibold">View My Payments</div>
+            <div class="text-muted small">Check your payment history</div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const API_BASE = 'http://localhost:8080/api';
+
+    // Check if resident is logged in
+    const residentId = sessionStorage.getItem('residentId');
+    if (!residentId) { window.location.href = 'resident-login.html'; }
+
+    // Set resident info
+    document.getElementById('residentName').textContent = sessionStorage.getItem('residentName') || 'Resident';
+    document.getElementById('welcomeName').textContent  = sessionStorage.getItem('residentName') || 'Resident';
+    document.getElementById('infoName').textContent     = sessionStorage.getItem('residentName')  || '—';
+    document.getElementById('infoEmail').textContent    = sessionStorage.getItem('residentEmail') || '—';
+    document.getElementById('infoPhone').textContent    = sessionStorage.getItem('residentPhone') || '—';
+    document.getElementById('infoRoom').textContent     = sessionStorage.getItem('residentRoom')  || 'Not Assigned';
+
+    async function loadStats() {
+      try {
+        const [complaints, payments] = await Promise.all([
+          fetch(`${API_BASE}/complaints/resident/${residentId}`).then(r => r.json()),
+          fetch(`${API_BASE}/payments/resident/${residentId}`).then(r => r.json())
+        ]);
+
+        document.getElementById('totalComplaints').textContent    = complaints.length;
+        document.getElementById('resolvedComplaints').textContent = complaints.filter(c => c.complaintStatus === 'RESOLVED').length;
+
+        const pending    = payments.filter(p => p.paymentStatus === 'PENDING');
+        const totalPaid  = payments.filter(p => p.paymentStatus === 'COMPLETED').reduce((sum, p) => sum + p.amount, 0);
+        document.getElementById('pendingPayments').textContent = pending.length;
+        document.getElementById('totalPaid').textContent       = '₹' + totalPaid.toLocaleString('en-IN');
+      } catch (e) {
+        console.error('Failed to load stats', e);
+      }
+    }
+
+    function residentLogout() {
+      if (confirm('Are you sure you want to logout?')) {
+        sessionStorage.clear();
+        window.location.href = 'resident-login.html';
+      }
+    }
+
+    loadStats();
+  </script>
+</body>
+</html>

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Resident History – Hostel Management System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="dashboard.html">
+        <i class="bi bi-building me-2"></i>Hostel Management
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" href="dashboard.html"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="rooms.html"><i class="bi bi-door-open me-1"></i>Rooms</a></li>
+          <li class="nav-item"><a class="nav-link active" href="residents.html"><i class="bi bi-people me-1"></i>Residents</a></li>
+          <li class="nav-item"><a class="nav-link" href="payments.html"><i class="bi bi-credit-card me-1"></i>Payments</a></li>
+          <li class="nav-item"><a class="nav-link" href="complaints.html"><i class="bi bi-exclamation-circle me-1"></i>Complaints</a></li>
+          <li class="nav-item"><a class="nav-link" href="notifications.html"><i class="bi bi-bell me-1"></i>Notifications</a></li>
+          <li class="nav-item"><a class="nav-link" href="admin.html"><i class="bi bi-shield-lock me-1"></i>Admins</a></li>
+        </ul>
+        <div class="d-flex align-items-center text-white">
+          <i class="bi bi-person-circle me-2 fs-5"></i>
+          <span id="adminName" class="me-3 fw-semibold"></span>
+          <button class="btn btn-outline-light btn-sm" onclick="logout()">
+            <i class="bi bi-box-arrow-right me-1"></i>Logout
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid mt-4 px-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h4 class="fw-bold mb-0">
+          <i class="bi bi-clock-history me-2 text-secondary"></i>Resident History
+        </h4>
+        <small class="text-muted">Records of all vacated residents</small>
+      </div>
+      <a href="residents.html" class="btn btn-outline-primary">
+        <i class="bi bi-arrow-left me-1"></i>Back to Residents
+      </a>
+    </div>
+
+    <div id="alert-container"></div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-4">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon bg-secondary-subtle text-secondary">
+              <i class="bi bi-person-dash fs-3"></i>
+            </div>
+            <div>
+              <div class="text-muted small">Total Vacated</div>
+              <div class="fw-bold fs-4" id="totalVacated">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon bg-primary-subtle text-primary">
+              <i class="bi bi-calendar-check fs-3"></i>
+            </div>
+            <div>
+              <div class="text-muted small">This Month</div>
+              <div class="fw-bold fs-4" id="thisMonth">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon bg-success-subtle text-success">
+              <i class="bi bi-people fs-3"></i>
+            </div>
+            <div>
+              <div class="text-muted small">Active Residents</div>
+              <div class="fw-bold fs-4" id="activeResidents">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter & Search -->
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <div class="row mb-3 g-2">
+          <div class="col-md-4">
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-search"></i></span>
+              <input type="text" id="searchInput" class="form-control"
+                placeholder="Search by name or email..." oninput="filterHistory()"/>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <select class="form-select" id="roomFilter" onchange="filterHistory()">
+              <option value="">All Rooms</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <input type="month" id="monthFilter" class="form-control" onchange="filterHistory()"/>
+          </div>
+          <div class="col-md-2">
+            <button class="btn btn-outline-secondary w-100" onclick="clearFilters()">
+              <i class="bi bi-x-circle me-1"></i>Clear
+            </button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Room</th>
+                <th>Date of Join</th>
+                <th>Date of Vacation</th>
+                <th>Duration</th>
+                <th>Reason</th>
+                <th class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody">
+              <tr>
+                <td colspan="10" class="text-center py-4">
+                  <div class="spinner-border text-secondary"></div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Details Modal -->
+  <div class="modal fade" id="viewModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-secondary text-white">
+          <h5 class="modal-title">
+            <i class="bi bi-person-lines-fill me-2"></i>Resident Details
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="viewModalBody"></div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    checkAuth();
+    document.getElementById('adminName').textContent = sessionStorage.getItem('adminName') || 'Admin';
+
+    let allHistory   = [];
+    let allResidents = [];
+
+    async function loadData() {
+      try {
+        const [history, residents] = await Promise.all([
+          fetch(`${API_BASE}/resident-history`).then(r => r.json()),
+          fetch(`${API_BASE}/residents`).then(r => r.json())
+        ]);
+
+        allHistory   = history;
+        allResidents = residents;
+
+        renderHistory(allHistory);
+        updateSummary(allHistory, allResidents);
+        loadRoomFilter(allHistory);
+      } catch(e) {
+        showPageAlert('danger', 'Failed to load history.');
+      }
+    }
+
+    function renderHistory(list) {
+      const tbody = document.getElementById('historyTableBody');
+      if (!list.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="10" class="text-center text-muted py-5">
+              <i class="bi bi-clock-history fs-2 d-block mb-2"></i>
+              No vacated residents found.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((h, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="rounded-circle bg-secondary-subtle d-flex align-items-center
+                justify-content-center fw-bold text-secondary"
+                style="width:32px;height:32px;font-size:13px;flex-shrink:0">
+                ${h.name?.charAt(0).toUpperCase()}
+              </div>
+              <span class="fw-semibold">${h.name}</span>
+            </div>
+          </td>
+          <td>${h.email}</td>
+          <td>${h.phone}</td>
+          <td>
+            ${h.roomNumber && h.roomNumber !== 'Not Assigned'
+              ? `<span class="badge bg-primary">${h.roomNumber}</span>`
+              : '<span class="text-muted">—</span>'}
+          </td>
+          <td>${formatDateTime(h.dateOfJoin)}</td>
+          <td>${formatDateTime(h.dateOfVacation)}</td>
+          <td>
+            <span class="badge bg-light text-dark border">
+              ${calcDuration(h.dateOfJoin, h.dateOfVacation)}
+            </span>
+          </td>
+          <td>
+            <span class="text-muted small">${h.reason || '—'}</span>
+          </td>
+          <td class="text-center">
+            <button class="btn btn-sm btn-outline-secondary"
+              onclick="viewDetails(${h.historyId})" title="View Details">
+              <i class="bi bi-eye"></i>
+            </button>
+          </td>
+        </tr>`).join('');
+    }
+
+    function updateSummary(history, residents) {
+      const now       = new Date();
+      const thisMonth = history.filter(h => {
+        if (!h.dateOfVacation) return false;
+        const d = new Date(h.dateOfVacation);
+        return d.getMonth() === now.getMonth() &&
+               d.getFullYear() === now.getFullYear();
+      }).length;
+
+      document.getElementById('totalVacated').textContent   = history.length;
+      document.getElementById('thisMonth').textContent      = thisMonth;
+      document.getElementById('activeResidents').textContent = residents.length;
+    }
+
+    function loadRoomFilter(history) {
+      const rooms = [...new Set(history.map(h => h.roomNumber)
+        .filter(r => r && r !== 'Not Assigned'))].sort();
+      const sel = document.getElementById('roomFilter');
+      rooms.forEach(r => {
+        const opt = document.createElement('option');
+        opt.value = r; opt.textContent = 'Room ' + r;
+        sel.appendChild(opt);
+      });
+    }
+
+    function filterHistory() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const room   = document.getElementById('roomFilter').value;
+      const month  = document.getElementById('monthFilter').value;
+
+      let filtered = allHistory;
+
+      if (search) {
+        filtered = filtered.filter(h =>
+          h.name?.toLowerCase().includes(search) ||
+          h.email?.toLowerCase().includes(search));
+      }
+
+      if (room) {
+        filtered = filtered.filter(h => h.roomNumber === room);
+      }
+
+      if (month) {
+        filtered = filtered.filter(h => {
+          if (!h.dateOfVacation) return false;
+          return h.dateOfVacation.startsWith(month);
+        });
+      }
+
+      renderHistory(filtered);
+    }
+
+    function clearFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('roomFilter').value  = '';
+      document.getElementById('monthFilter').value = '';
+      renderHistory(allHistory);
+    }
+
+    function viewDetails(id) {
+      const h = allHistory.find(h => h.historyId === id);
+      if (!h) return;
+      document.getElementById('viewModalBody').innerHTML = `
+        <div class="text-center mb-4">
+          <div class="rounded-circle bg-secondary-subtle d-inline-flex align-items-center
+            justify-content-center fw-bold text-secondary mb-2"
+            style="width:64px;height:64px;font-size:1.5rem">
+            ${h.name?.charAt(0).toUpperCase()}
+          </div>
+          <h5 class="fw-bold mb-0">${h.name}</h5>
+          <span class="badge bg-danger mt-1">Vacated</span>
+        </div>
+        <table class="table table-bordered table-sm">
+          <tr><th>Resident ID</th><td>${h.residentId}</td></tr>
+          <tr><th>Email</th><td>${h.email}</td></tr>
+          <tr><th>Phone</th><td>${h.phone}</td></tr>
+          <tr><th>Room</th><td>${h.roomNumber || '—'}</td></tr>
+          <tr><th>Date of Join</th><td>${formatDateTime(h.dateOfJoin)}</td></tr>
+          <tr><th>Date of Vacation</th><td>${formatDateTime(h.dateOfVacation)}</td></tr>
+          <tr><th>Total Stay</th><td><strong>${calcDuration(h.dateOfJoin, h.dateOfVacation)}</strong></td></tr>
+          <tr><th>Reason</th><td>${h.reason || '—'}</td></tr>
+          <tr><th>Vacated By</th><td>${h.vacatedBy || 'Admin'}</td></tr>
+        </table>`;
+      new bootstrap.Modal(document.getElementById('viewModal')).show();
+    }
+
+    function formatDateTime(dt) {
+      if (!dt) return '—';
+      const d = new Date(dt);
+      return d.toLocaleDateString('en-IN', {
+        day: '2-digit', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+    }
+
+    function calcDuration(join, vacation) {
+      if (!join || !vacation) return '—';
+      const d1   = new Date(join);
+      const d2   = new Date(vacation);
+      const diff = Math.abs(d2 - d1);
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      if (days < 30) return days + ' days';
+      const months = Math.floor(days / 30);
+      const rem    = days % 30;
+      return months + ' month' + (months > 1 ? 's' : '') +
+             (rem > 0 ? ' ' + rem + ' days' : '');
+    }
+
+    function showPageAlert(type, msg) {
+      const c = document.getElementById('alert-container');
+      c.innerHTML = `
+        <div class="alert alert-${type} alert-dismissible fade show">
+          ${msg}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>`;
+    }
+
+    loadData();
+  </script>
+</body>
+</html>

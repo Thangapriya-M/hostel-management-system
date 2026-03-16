@@ -1,0 +1,78 @@
+{
+  "folders": [
+    { "name": "Backend (Spring Boot)", "path": "./backend" },
+    { "name": "Frontend",              "path": "./frontend" },
+    { "name": "Database",              "path": "./database" }
+  ],
+  "settings": {
+    "editor.tabSize": 4,
+    "editor.insertSpaces": true,
+    "editor.formatOnSave": true,
+    "files.encoding": "utf8",
+    "files.eol": "\n",
+
+    "[java]": {
+      "editor.defaultFormatter": "redhat.java",
+      "editor.tabSize": 4
+    },
+    "[html]": {
+      "editor.defaultFormatter": "vscode.html-language-features",
+      "editor.tabSize": 2
+    },
+    "[css]": {
+      "editor.defaultFormatter": "vscode.css-language-features",
+      "editor.tabSize": 2
+    },
+    "[javascript]": {
+      "editor.defaultFormatter": "vscode.typescript-language-features",
+      "editor.tabSize": 2
+    },
+
+    "java.configuration.updateBuildConfiguration": "automatic",
+    "java.compile.nullAnalysis.mode": "automatic",
+    "spring-boot.ls.checkJVM": true,
+
+    "liveServer.settings.port": 5500,
+    "liveServer.settings.donotShowInfoMsg": true,
+
+    "files.exclude": {
+      "**/.git": true,
+      "**/target": true,
+      "**/__pycache__": true
+    },
+    "search.exclude": {
+      "**/target": true,
+      "**/node_modules": true
+    }
+  },
+  "extensions": {
+    "recommendations": [
+      "vscjava.vscode-java-pack",
+      "vmware.vscode-spring-boot",
+      "vscjava.vscode-spring-boot-dashboard",
+      "vscjava.vscode-maven",
+      "ms-azuretools.vscode-docker",
+      "ritwickdey.liveserver",
+      "formulahendry.auto-rename-tag",
+      "esbenp.prettier-vscode",
+      "redhat.vscode-xml",
+      "cweijan.vscode-mysql-client2",
+      "humao.rest-client",
+      "PKief.material-icon-theme",
+      "zhuangtongfa.material-theme"
+    ]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "type": "java",
+        "name": "Run Hostel Management App",
+        "request": "launch",
+        "mainClass": "com.hostelmanagement.HostelManagementApplication",
+        "projectName": "hostel-management-system",
+        "envFile": "${workspaceFolder}/.env"
+      }
+    ]
+  }
+}

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Complaints – Hostel Management System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="dashboard.html"><i class="bi bi-building me-2"></i>Hostel Management</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" href="dashboard.html"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="rooms.html"><i class="bi bi-door-open me-1"></i>Rooms</a></li>
+          <li class="nav-item"><a class="nav-link" href="residents.html"><i class="bi bi-people me-1"></i>Residents</a></li>
+          <li class="nav-item"><a class="nav-link" href="payments.html"><i class="bi bi-credit-card me-1"></i>Payments</a></li>
+          <li class="nav-item"><a class="nav-link active" href="complaints.html"><i class="bi bi-exclamation-circle me-1"></i>Complaints</a></li>
+          <li class="nav-item"><a class="nav-link" href="admin.html"><i class="bi bi-shield-lock me-1"></i>Admins</a></li>
+          <li class="nav-item"><a class="nav-link" href="notifications.html"><i class="bi bi-bell me-1"></i>Notifications</a></li>
+        </ul>
+        <div class="d-flex align-items-center text-white">
+          <i class="bi bi-person-circle me-2 fs-5"></i>
+          <span id="adminName" class="me-3 fw-semibold"></span>
+          <button class="btn btn-outline-light btn-sm" onclick="logout()"><i class="bi bi-box-arrow-right me-1"></i>Logout</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid mt-4 px-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="fw-bold mb-0"><i class="bi bi-exclamation-circle me-2 text-danger"></i>Complaint Management</h4>
+      <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#complaintModal" onclick="openAddModal()">
+        <i class="bi bi-plus-lg me-1"></i>New Complaint
+      </button>
+    </div>
+
+    <div id="alert-container"></div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-3">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon bg-danger-subtle text-danger"><i class="bi bi-exclamation-circle fs-3"></i></div>
+            <div>
+              <div class="text-muted small">Open</div>
+              <div class="fw-bold fs-4" id="countOpen">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-hourglass-split fs-3"></i></div>
+            <div>
+              <div class="text-muted small">In Progress</div>
+              <div class="fw-bold fs-4" id="countInProgress">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-check-circle fs-3"></i></div>
+            <div>
+              <div class="text-muted small">Resolved</div>
+              <div class="fw-bold fs-4" id="countResolved">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon bg-secondary-subtle text-secondary"><i class="bi bi-archive fs-3"></i></div>
+            <div>
+              <div class="text-muted small">Closed</div>
+              <div class="fw-bold fs-4" id="countClosed">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter & Search -->
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <div class="row mb-3">
+          <div class="col-md-4">
+            <select class="form-select" id="statusFilter" onchange="filterComplaints()">
+              <option value="">All Statuses</option>
+              <option value="OPEN">Open</option>
+              <option value="IN_PROGRESS">In Progress</option>
+              <option value="RESOLVED">Resolved</option>
+              <option value="CLOSED">Closed</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-search"></i></span>
+              <input type="text" id="searchInput" class="form-control" placeholder="Search by resident name..." oninput="filterComplaints()"/>
+            </div>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-light">
+              <tr><th>#</th><th>Resident</th><th>Description</th><th>Date</th><th>Status</th><th class="text-center">Actions</th></tr>
+            </thead>
+            <tbody id="complaintsTableBody">
+              <tr><td colspan="6" class="text-center py-4"><div class="spinner-border text-danger"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Complaint Modal -->
+  <div class="modal fade" id="complaintModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title" id="complaintModalTitle">New Complaint</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="complaintId"/>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Resident <span class="text-danger">*</span></label>
+            <select id="compResidentId" class="form-select"></select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Description <span class="text-danger">*</span></label>
+            <textarea id="compDescription" class="form-control" rows="4" placeholder="Describe the complaint…"></textarea>
+          </div>
+          <div class="mb-3" id="statusGroup" style="display:none;">
+            <label class="form-label fw-semibold">Status</label>
+            <select id="compStatus" class="form-select">
+              <option value="OPEN">Open</option>
+              <option value="IN_PROGRESS">In Progress</option>
+              <option value="RESOLVED">Resolved</option>
+              <option value="CLOSED">Closed</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-danger" onclick="saveComplaint()"><i class="bi bi-save me-1"></i>Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Complaint Modal -->
+  <div class="modal fade" id="viewModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title">Complaint Details</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="viewModalBody"></div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    checkAuth();
+    document.getElementById('adminName').textContent = sessionStorage.getItem('adminName') || 'Admin';
+
+    let allComplaints = [];
+
+    async function loadComplaints() {
+      try {
+        allComplaints = await fetch(`${API_BASE}/complaints`).then(r => r.json());
+        renderComplaints(allComplaints);
+        updateSummary(allComplaints);
+      } catch (e) { showPageAlert('danger', 'Failed to load complaints.'); }
+    }
+
+    function renderComplaints(list) {
+      const tbody = document.getElementById('complaintsTableBody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">No complaints found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map((c, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><i class="bi bi-person-circle text-muted me-1"></i>${c.resident?.name || '—'}</td>
+          <td>
+            <span title="${c.complaintDescription}">
+              ${c.complaintDescription?.substring(0, 40)}${c.complaintDescription?.length > 40 ? '…' : ''}
+            </span>
+          </td>
+          <td>${c.createdDate || '—'}</td>
+          <td>${compStatusBadge(c.complaintStatus)}</td>
+          <td class="text-center">
+            <button class="btn btn-sm btn-outline-dark me-1" onclick="viewComplaint(${c.complaintId})" title="View">
+              <i class="bi bi-eye"></i>
+            </button>
+            <select class="form-select form-select-sm d-inline-block w-auto"
+              onchange="quickUpdateStatus(${c.complaintId}, this.value, '${c.resident?.email}', '${c.resident?.name}')">
+              ${['OPEN','IN_PROGRESS','RESOLVED','CLOSED'].map(s =>
+                `<option ${s === c.complaintStatus ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+            <button class="btn btn-sm btn-outline-danger ms-1" onclick="deleteComplaint(${c.complaintId})">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        </tr>`).join('');
+    }
+
+    function updateSummary(list) {
+      document.getElementById('countOpen').textContent       = list.filter(c => c.complaintStatus === 'OPEN').length;
+      document.getElementById('countInProgress').textContent = list.filter(c => c.complaintStatus === 'IN_PROGRESS').length;
+      document.getElementById('countResolved').textContent   = list.filter(c => c.complaintStatus === 'RESOLVED').length;
+      document.getElementById('countClosed').textContent     = list.filter(c => c.complaintStatus === 'CLOSED').length;
+    }
+
+    function compStatusBadge(s) {
+      const map = { OPEN: 'danger', IN_PROGRESS: 'warning', RESOLVED: 'success', CLOSED: 'secondary' };
+      return `<span class="badge bg-${map[s] || 'secondary'}">${s?.replace('_',' ')}</span>`;
+    }
+
+    function filterComplaints() {
+      const status = document.getElementById('statusFilter').value;
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      let filtered = allComplaints;
+      if (status) filtered = filtered.filter(c => c.complaintStatus === status);
+      if (search) filtered = filtered.filter(c => c.resident?.name?.toLowerCase().includes(search));
+      renderComplaints(filtered);
+    }
+
+    function viewComplaint(id) {
+      const c = allComplaints.find(c => c.complaintId === id);
+      if (!c) return;
+      document.getElementById('viewModalBody').innerHTML = `
+        <table class="table table-bordered">
+          <tr><th>Complaint ID</th><td>#${c.complaintId}</td></tr>
+          <tr><th>Resident</th><td>${c.resident?.name || '—'}</td></tr>
+          <tr><th>Email</th><td>${c.resident?.email || '—'}</td></tr>
+          <tr><th>Room</th><td>${c.resident?.room?.roomNumber || 'Not Assigned'}</td></tr>
+          <tr><th>Description</th><td>${c.complaintDescription}</td></tr>
+          <tr><th>Status</th><td>${compStatusBadge(c.complaintStatus)}</td></tr>
+          <tr><th>Date</th><td>${c.createdDate || '—'}</td></tr>
+        </table>`;
+      new bootstrap.Modal(document.getElementById('viewModal')).show();
+    }
+
+    async function loadResidents() {
+      const residents = await fetch(`${API_BASE}/residents`).then(r => r.json());
+      const sel = document.getElementById('compResidentId');
+      sel.innerHTML = '<option value="">-- Select Resident --</option>';
+      residents.forEach(r => {
+        const opt = document.createElement('option');
+        opt.value = r.residentId;
+        opt.textContent = r.name;
+        sel.appendChild(opt);
+      });
+    }
+
+    async function openAddModal() {
+      document.getElementById('complaintModalTitle').textContent = 'New Complaint';
+      document.getElementById('complaintId').value      = '';
+      document.getElementById('compDescription').value  = '';
+      document.getElementById('statusGroup').style.display = 'none';
+      await loadResidents();
+    }
+
+    async function saveComplaint() {
+      const id         = document.getElementById('complaintId').value;
+      const residentId = document.getElementById('compResidentId').value;
+      const desc       = document.getElementById('compDescription').value.trim();
+      if (!residentId || !desc) { alert('Please fill all required fields.'); return; }
+      const payload = {
+        complaintDescription: desc,
+        complaintStatus: id ? document.getElementById('compStatus').value : 'OPEN'
+      };
+      try {
+        const url    = id ? `${API_BASE}/complaints/${id}` : `${API_BASE}/complaints?residentId=${residentId}`;
+        const method = id ? 'PUT' : 'POST';
+        await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        bootstrap.Modal.getInstance(document.getElementById('complaintModal')).hide();
+        showPageAlert('success', `Complaint ${id ? 'updated' : 'added'} successfully!`);
+        loadComplaints();
+      } catch (e) { showPageAlert('danger', 'Failed to save complaint.'); }
+    }
+
+    async function quickUpdateStatus(id, status, email, name) {
+      try {
+        await fetch(`${API_BASE}/complaints/${id}/status?status=${status}`, { method: 'PATCH' });
+        if (status === 'RESOLVED') {
+          showPageAlert('success', `✅ Complaint resolved! Email notification sent to ${name} (${email})`);
+        } else {
+          showPageAlert('success', 'Status updated successfully!');
+        }
+        loadComplaints();
+      } catch (e) { showPageAlert('danger', 'Update failed.'); }
+    }
+
+    async function deleteComplaint(id) {
+      if (!confirm('Delete this complaint?')) return;
+      try {
+        await fetch(`${API_BASE}/complaints/${id}`, { method: 'DELETE' });
+        showPageAlert('success', 'Complaint deleted.');
+        loadComplaints();
+      } catch (e) { showPageAlert('danger', 'Delete failed.'); }
+    }
+
+    function showPageAlert(type, msg) {
+      const c = document.getElementById('alert-container');
+      c.innerHTML = `
+        <div class="alert alert-${type} alert-dismissible fade show">
+          <i class="bi bi-${type === 'success' ? 'check-circle' : 'x-circle'} me-2"></i>${msg}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>`;
+      setTimeout(() => {
+        const el = c.querySelector('.alert');
+        if (el) bootstrap.Alert.getOrCreateInstance(el).close();
+      }, 5000);
+    }
+
+    loadComplaints();
+  </script>
+</body>
+</html>

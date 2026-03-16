@@ -1,0 +1,211 @@
+### ============================================================
+###  Hostel Management System — REST API Tests
+###  Use with VS Code "REST Client" extension (humao.rest-client)
+### ============================================================
+
+@baseUrl = http://localhost:8080/api
+@contentType = application/json
+
+# ── ADMIN ──────────────────────────────────────────────────────
+
+### Admin Login
+POST {{baseUrl}}/admin/login
+Content-Type: {{contentType}}
+
+{
+  "email": "admin@hostel.com",
+  "password": "admin123"
+}
+
+###  Get All Admins
+GET {{baseUrl}}/admin
+
+### Get Admin by ID
+GET {{baseUrl}}/admin/1
+
+### Create New Admin
+POST {{baseUrl}}/admin
+Content-Type: {{contentType}}
+
+{
+  "name": "Second Admin",
+  "email": "admin2@hostel.com",
+  "password": "pass1234"
+}
+
+### Update Admin
+PUT {{baseUrl}}/admin/1
+Content-Type: {{contentType}}
+
+{
+  "name": "Super Admin Updated",
+  "email": "admin@hostel.com",
+  "password": "admin123"
+}
+
+### Delete Admin
+DELETE {{baseUrl}}/admin/2
+
+
+# ── ROOMS ──────────────────────────────────────────────────────
+
+### Get All Rooms
+GET {{baseUrl}}/rooms
+
+### Get Room by ID
+GET {{baseUrl}}/rooms/1
+
+### Get Available Rooms
+GET {{baseUrl}}/rooms/status/AVAILABLE
+
+### Get Rooms Under Maintenance
+GET {{baseUrl}}/rooms/status/MAINTENANCE
+
+### Create Room
+POST {{baseUrl}}/rooms
+Content-Type: {{contentType}}
+
+{
+  "roomNumber": "D-401",
+  "capacity": 3,
+  "availabilityStatus": "AVAILABLE"
+}
+
+### Update Room
+PUT {{baseUrl}}/rooms/1
+Content-Type: {{contentType}}
+
+{
+  "roomNumber": "A-101",
+  "capacity": 2,
+  "availabilityStatus": "AVAILABLE"
+}
+
+### Update Room Status Only (PATCH)
+PATCH {{baseUrl}}/rooms/1/status?status=MAINTENANCE
+
+### Delete Room
+DELETE {{baseUrl}}/rooms/5
+
+
+# ── RESIDENTS ──────────────────────────────────────────────────
+
+### Get All Residents
+GET {{baseUrl}}/residents
+
+### Get Resident by ID
+GET {{baseUrl}}/residents/1
+
+### Search Residents by Name
+GET {{baseUrl}}/residents/search?name=Ravi
+
+### Get Residents by Room
+GET {{baseUrl}}/residents/room/1
+
+### Create Resident (assign to room 1)
+POST {{baseUrl}}/residents?roomId=1
+Content-Type: {{contentType}}
+
+{
+  "name": "Kiran Patel",
+  "email": "kiran@example.com",
+  "phone": "9090909090"
+}
+
+### Create Resident (no room)
+POST {{baseUrl}}/residents
+Content-Type: {{contentType}}
+
+{
+  "name": "Meena Iyer",
+  "email": "meena@example.com",
+  "phone": "8080808080"
+}
+
+### Update Resident
+PUT {{baseUrl}}/residents/1?roomId=2
+Content-Type: {{contentType}}
+
+{
+  "name": "Ravi Kumar Updated",
+  "email": "ravi@example.com",
+  "phone": "9876543210"
+}
+
+### Delete Resident
+DELETE {{baseUrl}}/residents/3
+
+
+# ── PAYMENTS ───────────────────────────────────────────────────
+
+### Get All Payments
+GET {{baseUrl}}/payments
+
+### Get Payment by ID
+GET {{baseUrl}}/payments/1
+
+### Get Payments by Resident
+GET {{baseUrl}}/payments/resident/1
+
+### Get Payments by Status
+GET {{baseUrl}}/payments/status/PENDING
+
+### Get Payments by Date Range
+GET {{baseUrl}}/payments/date-range?start=2024-01-01&end=2024-12-31
+
+### Create Payment
+POST {{baseUrl}}/payments?residentId=1
+Content-Type: {{contentType}}
+
+{
+  "amount": 6000.00,
+  "paymentDate": "2024-06-01",
+  "paymentStatus": "PENDING"
+}
+
+### Update Payment Status
+PATCH {{baseUrl}}/payments/1/status?status=COMPLETED
+
+### Delete Payment
+DELETE {{baseUrl}}/payments/2
+
+
+# ── COMPLAINTS ─────────────────────────────────────────────────
+
+### Get All Complaints
+GET {{baseUrl}}/complaints
+
+### Get Complaint by ID
+GET {{baseUrl}}/complaints/1
+
+### Get Complaints by Resident
+GET {{baseUrl}}/complaints/resident/1
+
+### Get Open Complaints
+GET {{baseUrl}}/complaints/status/OPEN
+
+### Get In-Progress Complaints
+GET {{baseUrl}}/complaints/status/IN_PROGRESS
+
+### Create Complaint
+POST {{baseUrl}}/complaints?residentId=2
+Content-Type: {{contentType}}
+
+{
+  "complaintDescription": "The ceiling fan in room B-201 is making loud noise."
+}
+
+### Update Complaint
+PUT {{baseUrl}}/complaints/1
+Content-Type: {{contentType}}
+
+{
+  "complaintDescription": "Water leakage updated — pipe burst confirmed.",
+  "complaintStatus": "IN_PROGRESS"
+}
+
+### Update Complaint Status Only
+PATCH {{baseUrl}}/complaints/1/status?status=RESOLVED
+
+### Delete Complaint
+DELETE {{baseUrl}}/complaints/2

@@ -1,0 +1,40 @@
+# ── Java / Maven ───────────────────────────────────
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+.mvn/wrapper/maven-wrapper.jar
+
+# ── IDE ────────────────────────────────────────────
+.idea/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+*.swp
+*.swo
+
+# ── VS Code ────────────────────────────────────────
+.vscode/settings.json
+# (keep .vscode/extensions.json and launch.json)
+
+# ── Environment ────────────────────────────────────
+.env
+*.env.local
+
+# ── OS ─────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Logs ───────────────────────────────────────────
+logs/
+*.log
+
+# ── Node (if any tooling added later) ──────────────
+node_modules/
+npm-debug.log*

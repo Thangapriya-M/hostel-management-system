@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Residents – Hostel Management System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="dashboard.html"><i class="bi bi-building me-2"></i>Hostel Management</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" href="dashboard.html"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="rooms.html"><i class="bi bi-door-open me-1"></i>Rooms</a></li>
+          <li class="nav-item"><a class="nav-link active" href="residents.html"><i class="bi bi-people me-1"></i>Residents</a></li>
+          <li class="nav-item"><a class="nav-link" href="payments.html"><i class="bi bi-credit-card me-1"></i>Payments</a></li>
+          <li class="nav-item"><a class="nav-link" href="complaints.html"><i class="bi bi-exclamation-circle me-1"></i>Complaints</a></li>
+          <li class="nav-item"><a class="nav-link" href="notifications.html"><i class="bi bi-bell me-1"></i>Notifications</a></li>
+          <li class="nav-item"><a class="nav-link" href="admin.html"><i class="bi bi-shield-lock me-1"></i>Admins</a></li>
+        </ul>
+        <div class="d-flex align-items-center text-white">
+          <i class="bi bi-person-circle me-2 fs-5"></i>
+          <span id="adminName" class="me-3 fw-semibold"></span>
+          <button class="btn btn-outline-light btn-sm" onclick="logout()"><i class="bi bi-box-arrow-right me-1"></i>Logout</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid mt-4 px-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="fw-bold mb-0"><i class="bi bi-people me-2 text-success"></i>Resident Management</h4>
+      <div class="d-flex gap-2">
+        <a href="resident-history.html" class="btn btn-outline-secondary">
+          <i class="bi bi-clock-history me-1"></i>View History
+        </a>
+        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#residentModal" onclick="openAddModal()">
+          <i class="bi bi-plus-lg me-1"></i>Add Resident
+        </button>
+      </div>
+    </div>
+
+    <div id="alert-container"></div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-3">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-people fs-3"></i></div>
+            <div>
+              <div class="text-muted small">Total Residents</div>
+              <div class="fw-bold fs-4" id="totalResidents">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-door-open fs-3"></i></div>
+            <div>
+              <div class="text-muted small">Assigned to Room</div>
+              <div class="fw-bold fs-4" id="assignedResidents">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-person-dash fs-3"></i></div>
+            <div>
+              <div class="text-muted small">Not Assigned</div>
+              <div class="fw-bold fs-4" id="unassignedResidents">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon bg-secondary-subtle text-secondary"><i class="bi bi-person-x fs-3"></i></div>
+            <div>
+              <div class="text-muted small">Total Vacated</div>
+              <div class="fw-bold fs-4" id="totalVacated">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <div class="row mb-3 g-2">
+          <div class="col-md-4">
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-search"></i></span>
+              <input type="text" id="searchInput" class="form-control"
+                placeholder="Search by name, email, phone..." oninput="filterResidents()"/>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <select class="form-select" id="roomFilter" onchange="filterResidents()">
+              <option value="">All Residents</option>
+              <option value="assigned">Assigned to Room</option>
+              <option value="unassigned">Not Assigned</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+  <select class="form-select" id="sortFilter" onchange="filterResidents()">
+    <option value="">Sort By</option>
+    <option value="name_asc">Name A→Z</option>
+    <option value="name_desc">Name Z→A</option>
+    <option value="room_asc">Room A→Z</option>
+    <option value="join_asc">Join Date ↑</option>
+    <option value="join_desc">Join Date ↓</option>
+  </select>
+</div>
+<div class="col-md-2">
+  <button class="btn btn-outline-secondary w-100" onclick="clearFilters()">
+    <i class="bi bi-x-circle me-1"></i>Clear
+  </button>
+</div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Room</th>
+                <th>Date of Join</th>
+                <th class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="residentsTableBody">
+              <tr><td colspan="7" class="text-center py-4"><div class="spinner-border text-success"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Resident Modal -->
+  <div class="modal fade" id="residentModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title" id="residentModalTitle">Add Resident</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="residentId"/>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+            <input type="text" id="resName" class="form-control" placeholder="Full name"/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+            <input type="email" id="resEmail" class="form-control" placeholder="email@example.com"/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Phone <span class="text-danger">*</span></label>
+            <input type="tel" id="resPhone" class="form-control" placeholder="9876543210"/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Password</label>
+            <input type="text" id="resPassword" class="form-control" placeholder="Default: resident123"/>
+            <div class="form-text">Leave blank to use default password: resident123</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Assign Room</label>
+            <select id="resRoomId" class="form-select">
+              <option value="">-- Select Room --</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-success" onclick="saveResident()"><i class="bi bi-save me-1"></i>Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Resident Modal -->
+  <div class="modal fade" id="viewResidentModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title">Resident Details</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="viewResidentBody"></div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vacate Confirmation Modal -->
+  <div class="modal fade" id="vacateModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-content">
+        <div class="modal-header bg-warning">
+          <h5 class="modal-title"><i class="bi bi-exclamation-triangle me-2"></i>Vacate Resident</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="vacateResidentId"/>
+          <p class="mb-3">Are you sure you want to vacate <strong id="vacateName"></strong>?</p>
+          <div class="alert alert-warning small">
+            <i class="bi bi-info-circle me-1"></i>
+            Their login will be <strong>blocked</strong> and room will be freed.
+            Record will be saved in history.
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Reason</label>
+            <select id="vacateReason" class="form-select">
+              <option value="Course Completed">Course Completed</option>
+              <option value="Personal Reasons">Personal Reasons</option>
+              <option value="Transfer">Transfer</option>
+              <option value="Disciplinary Action">Disciplinary Action</option>
+              <option value="Non-Payment">Non-Payment of Fees</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-warning btn-sm" onclick="confirmVacate()">
+            <i class="bi bi-box-arrow-right me-1"></i>Confirm Vacate
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    checkAuth();
+    document.getElementById('adminName').textContent = sessionStorage.getItem('adminName') || 'Admin';
+
+    let allResidents = [];
+
+    async function loadResidents() {
+      try {
+        const [residents, history] = await Promise.all([
+          fetch(`${API_BASE}/residents`).then(r => r.json()),
+          fetch(`${API_BASE}/resident-history`).then(r => r.json())
+        ]);
+        allResidents = residents;
+        renderResidents(allResidents);
+        updateSummary(allResidents, history);
+      } catch(e) { showPageAlert('danger', 'Failed to load residents.'); }
+    }
+
+    function renderResidents(list) {
+      const tbody = document.getElementById('residentsTableBody');
+      if (!list.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="text-center text-muted py-4">
+              <i class="bi bi-people fs-2 d-block mb-2"></i>No residents found.
+            </td>
+          </tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="rounded-circle bg-success-subtle d-flex align-items-center
+                justify-content-center fw-bold text-success"
+                style="width:32px;height:32px;font-size:13px;flex-shrink:0">
+                ${r.name.charAt(0).toUpperCase()}
+              </div>
+              <strong>${r.name}</strong>
+            </div>
+          </td>
+          <td>${r.email}</td>
+          <td>${r.phone}</td>
+          <td>${r.room ?
+            `<span class="badge bg-primary">${r.room.roomNumber}</span>` :
+            '<span class="badge bg-secondary">Not Assigned</span>'}</td>
+          <td>
+            <small class="text-muted">
+              ${r.dateOfJoin ? new Date(r.dateOfJoin).toLocaleDateString('en-IN',
+                {day:'2-digit',month:'short',year:'numeric'}) : '—'}
+            </small>
+          </td>
+          <td class="text-center">
+            <button class="btn btn-sm btn-outline-dark me-1"
+              onclick="viewResident(${r.residentId})" title="View">
+              <i class="bi bi-eye"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-success me-1"
+              onclick="editResident(${r.residentId})" title="Edit">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-warning me-1"
+              onclick="openVacateModal(${r.residentId}, '${r.name}')" title="Vacate">
+              <i class="bi bi-box-arrow-right"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-danger"
+              onclick="deleteResident(${r.residentId})" title="Delete">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        </tr>`).join('');
+    }
+
+    function updateSummary(residents, history) {
+      document.getElementById('totalResidents').textContent     = residents.length;
+      document.getElementById('assignedResidents').textContent  = residents.filter(r => r.room).length;
+      document.getElementById('unassignedResidents').textContent = residents.filter(r => !r.room).length;
+      document.getElementById('totalVacated').textContent       = history.length;
+    }
+
+    function filterResidents() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const room   = document.getElementById('roomFilter').value;
+  const sort   = document.getElementById('sortFilter').value;
+
+  let filtered = [...allResidents];
+
+  // Search filter
+  if (search) {
+    filtered = filtered.filter(r =>
+      r.name.toLowerCase().includes(search) ||
+      r.email.toLowerCase().includes(search) ||
+      r.phone.includes(search)
+    );
+  }
+
+  // Room assignment filter
+  if (room === 'assigned')   filtered = filtered.filter(r => r.room !== null);
+  if (room === 'unassigned') filtered = filtered.filter(r => r.room === null);
+
+  // Sort
+  if (sort === 'name_asc') {
+    filtered.sort((a, b) => a.name.localeCompare(b.name));
+  } else if (sort === 'name_desc') {
+    filtered.sort((a, b) => b.name.localeCompare(a.name));
+  } else if (sort === 'room_asc') {
+    filtered.sort((a, b) =>
+      (a.room?.roomNumber || 'ZZZ').localeCompare(b.room?.roomNumber || 'ZZZ'));
+  } else if (sort === 'join_asc') {
+    filtered.sort((a, b) => new Date(a.dateOfJoin) - new Date(b.dateOfJoin));
+  } else if (sort === 'join_desc') {
+    filtered.sort((a, b) => new Date(b.dateOfJoin) - new Date(a.dateOfJoin));
+  }
+
+  renderResidents(filtered);
+}
+
+    function clearFilters() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('roomFilter').value  = '';
+  document.getElementById('sortFilter').value  = '';
+  renderResidents(allResidents);
+}
+
+    function viewResident(id) {
+      const r = allResidents.find(r => r.residentId === id);
+      if (!r) return;
+      document.getElementById('viewResidentBody').innerHTML = `
+        <div class="text-center mb-3">
+          <div class="rounded-circle bg-success-subtle d-inline-flex align-items-center
+            justify-content-center fw-bold text-success mb-2"
+            style="width:64px;height:64px;font-size:1.5rem">
+            ${r.name.charAt(0).toUpperCase()}
+          </div>
+          <h5 class="fw-bold mb-0">${r.name}</h5>
+          <small class="text-muted">Resident ID: ${r.residentId}</small>
+        </div>
+        <table class="table table-bordered table-sm">
+          <tr><th>Email</th><td>${r.email}</td></tr>
+          <tr><th>Phone</th><td>${r.phone}</td></tr>
+          <tr><th>Room</th><td>${r.room ? r.room.roomNumber : 'Not Assigned'}</td></tr>
+          <tr><th>Date of Join</th><td>${r.dateOfJoin ?
+            new Date(r.dateOfJoin).toLocaleString('en-IN') : '—'}</td></tr>
+          <tr><th>Login Email</th><td>${r.email}</td></tr>
+          <tr><th>Status</th><td><span class="badge bg-success">Active</span></td></tr>
+        </table>
+        <div class="alert alert-info small">
+          <i class="bi bi-info-circle me-1"></i>
+          Share <strong>Email: ${r.email}</strong> and
+          <strong>Password: resident123</strong> with the resident for portal access.
+        </div>`;
+      new bootstrap.Modal(document.getElementById('viewResidentModal')).show();
+    }
+
+    async function loadAvailableRooms(selectedRoomId = null) {
+      const rooms = await fetch(`${API_BASE}/rooms`).then(r => r.json());
+      const sel   = document.getElementById('resRoomId');
+      sel.innerHTML = '<option value="">-- Select Room --</option>';
+      rooms.forEach(room => {
+        if (room.availabilityStatus === 'AVAILABLE' || room.roomId == selectedRoomId) {
+          const opt       = document.createElement('option');
+          opt.value       = room.roomId;
+          opt.textContent = `Room ${room.roomNumber} (Capacity: ${room.capacity})`;
+          if (room.roomId == selectedRoomId) opt.selected = true;
+          sel.appendChild(opt);
+        }
+      });
+    }
+
+    async function openAddModal() {
+      document.getElementById('residentModalTitle').textContent = 'Add Resident';
+      document.getElementById('residentId').value   = '';
+      document.getElementById('resName').value      = '';
+      document.getElementById('resEmail').value     = '';
+      document.getElementById('resPhone').value     = '';
+      document.getElementById('resPassword').value  = '';
+      await loadAvailableRooms();
+    }
+
+    async function editResident(id) {
+      const res = allResidents.find(r => r.residentId === id);
+      if (!res) return;
+      document.getElementById('residentModalTitle').textContent = 'Edit Resident';
+      document.getElementById('residentId').value  = res.residentId;
+      document.getElementById('resName').value     = res.name;
+      document.getElementById('resEmail').value    = res.email;
+      document.getElementById('resPhone').value    = res.phone;
+      document.getElementById('resPassword').value = '';
+      await loadAvailableRooms(res.room?.roomId);
+      new bootstrap.Modal(document.getElementById('residentModal')).show();
+    }
+
+    async function saveResident() {
+      const id       = document.getElementById('residentId').value;
+      const roomId   = document.getElementById('resRoomId').value;
+      const password = document.getElementById('resPassword').value.trim();
+      const payload  = {
+        name:     document.getElementById('resName').value.trim(),
+        email:    document.getElementById('resEmail').value.trim(),
+        phone:    document.getElementById('resPhone').value.trim(),
+        password: password || 'resident123'
+      };
+      if (!payload.name || !payload.email || !payload.phone) {
+        alert('Please fill all required fields.'); return;
+      }
+      try {
+        const url    = id
+          ? `${API_BASE}/residents/${id}${roomId ? `?roomId=${roomId}` : ''}`
+          : `${API_BASE}/residents${roomId ? `?roomId=${roomId}` : ''}`;
+        const method = id ? 'PUT' : 'POST';
+        await fetch(url, { method, headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+        bootstrap.Modal.getInstance(document.getElementById('residentModal')).hide();
+        showPageAlert('success', `Resident ${id ? 'updated' : 'added'} successfully!`);
+        loadResidents();
+      } catch(e) { showPageAlert('danger', 'Failed to save resident.'); }
+    }
+
+    function openVacateModal(id, name) {
+      document.getElementById('vacateResidentId').value = id;
+      document.getElementById('vacateName').textContent = name;
+      new bootstrap.Modal(document.getElementById('vacateModal')).show();
+    }
+
+    async function confirmVacate() {
+      const id     = document.getElementById('vacateResidentId').value;
+      const reason = document.getElementById('vacateReason').value;
+      try {
+        const res  = await fetch(`${API_BASE}/residents/${id}/vacate`, {
+          method:  'PATCH',
+          headers: {'Content-Type':'application/json'},
+          body:    JSON.stringify({ reason })
+        });
+        const data = await res.json();
+        bootstrap.Modal.getInstance(document.getElementById('vacateModal')).hide();
+        showPageAlert('success',
+          `<i class="bi bi-check-circle me-2"></i>${data.message} — 
+           <a href="resident-history.html" class="alert-link">View History</a>`);
+        loadResidents();
+      } catch(e) { showPageAlert('danger', 'Failed to vacate resident.'); }
+    }
+
+    async function deleteResident(id) {
+      if (!confirm('Permanently delete this resident? This cannot be undone.')) return;
+      try {
+        await fetch(`${API_BASE}/residents/${id}`, { method: 'DELETE' });
+        showPageAlert('success', 'Resident deleted.');
+        loadResidents();
+      } catch(e) { showPageAlert('danger', 'Failed to delete.'); }
+    }
+
+    function showPageAlert(type, msg) {
+      const c = document.getElementById('alert-container');
+      c.innerHTML = `
+        <div class="alert alert-${type} alert-dismissible fade show">
+          ${msg}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>`;
+      setTimeout(() => {
+        const el = c.querySelector('.alert');
+        if (el) bootstrap.Alert.getOrCreateInstance(el).close();
+      }, 5000);
+    }
+
+    loadResidents();
+  </script>
+</body>
+</html>

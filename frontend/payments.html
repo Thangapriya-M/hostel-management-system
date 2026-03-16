@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Payments – Hostel Management System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="dashboard.html"><i class="bi bi-building me-2"></i>Hostel Management</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" href="dashboard.html"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="rooms.html"><i class="bi bi-door-open me-1"></i>Rooms</a></li>
+          <li class="nav-item"><a class="nav-link" href="residents.html"><i class="bi bi-people me-1"></i>Residents</a></li>
+          <li class="nav-item"><a class="nav-link active" href="payments.html"><i class="bi bi-credit-card me-1"></i>Payments</a></li>
+          <li class="nav-item"><a class="nav-link" href="complaints.html"><i class="bi bi-exclamation-circle me-1"></i>Complaints</a></li>
+          <li class="nav-item"><a class="nav-link" href="admin.html"><i class="bi bi-shield-lock me-1"></i>Admins</a></li>
+          <li class="nav-item"><a class="nav-link" href="notifications.html"><i class="bi bi-bell me-1"></i>Notifications</a></li>
+        </ul>
+        <div class="d-flex align-items-center text-white">
+          <i class="bi bi-person-circle me-2 fs-5"></i>
+          <span id="adminName" class="me-3 fw-semibold"></span>
+          <button class="btn btn-outline-light btn-sm" onclick="logout()"><i class="bi bi-box-arrow-right me-1"></i>Logout</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid mt-4 px-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="fw-bold mb-0"><i class="bi bi-credit-card me-2 text-warning"></i>Payment Management</h4>
+      <button class="btn btn-warning text-white" data-bs-toggle="modal" data-bs-target="#paymentModal" onclick="openAddModal()">
+        <i class="bi bi-plus-lg me-1"></i>Record Payment
+      </button>
+    </div>
+
+    <div id="alert-container"></div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-3">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-check-circle fs-3"></i></div>
+            <div>
+              <div class="text-muted small">Total Collected</div>
+              <div class="fw-bold fs-5" id="totalCollected">₹0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-hourglass-split fs-3"></i></div>
+            <div>
+              <div class="text-muted small">Pending Amount</div>
+              <div class="fw-bold fs-5" id="totalPending">₹0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-receipt fs-3"></i></div>
+            <div>
+              <div class="text-muted small">Total Transactions</div>
+              <div class="fw-bold fs-5" id="totalTransactions">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon bg-danger-subtle text-danger"><i class="bi bi-x-circle fs-3"></i></div>
+            <div>
+              <div class="text-muted small">Failed Payments</div>
+              <div class="fw-bold fs-5" id="totalFailed">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white fw-semibold">
+        <i class="bi bi-bar-chart me-2 text-warning"></i>Monthly Payment Overview
+      </div>
+      <div class="card-body">
+        <canvas id="paymentChart" height="100"></canvas>
+      </div>
+    </div>
+
+    <!-- Payments Table -->
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <div class="row mb-3">
+          <div class="col-md-4">
+            <select class="form-select" id="statusFilter" onchange="filterPayments()">
+              <option value="">All Statuses</option>
+              <option value="PENDING">Pending</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="FAILED">Failed</option>
+              <option value="REFUNDED">Refunded</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <input type="text" id="searchInput" class="form-control" placeholder="Search by resident name..." oninput="filterPayments()"/>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-light">
+              <tr><th>#</th><th>Resident</th><th>Amount (₹)</th><th>Date</th><th>Status</th><th class="text-center">Actions</th></tr>
+            </thead>
+            <tbody id="paymentsTableBody">
+              <tr><td colspan="6" class="text-center py-4"><div class="spinner-border text-warning"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment Modal -->
+  <div class="modal fade" id="paymentModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-warning text-white">
+          <h5 class="modal-title">Record Payment</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Resident <span class="text-danger">*</span></label>
+            <select id="payResidentId" class="form-select"></select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Amount (₹) <span class="text-danger">*</span></label>
+            <input type="number" id="payAmount" class="form-control" min="1" placeholder="e.g. 5000"/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Payment Date</label>
+            <input type="date" id="payDate" class="form-control"/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Status</label>
+            <select id="payStatus" class="form-select">
+              <option value="PENDING">Pending</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="FAILED">Failed</option>
+              <option value="REFUNDED">Refunded</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-warning text-white" onclick="savePayment()"><i class="bi bi-save me-1"></i>Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    checkAuth();
+    document.getElementById('adminName').textContent = sessionStorage.getItem('adminName') || 'Admin';
+
+    let allPayments = [];
+    let paymentChart = null;
+
+    async function loadPayments() {
+      try {
+        allPayments = await fetch(`${API_BASE}/payments`).then(r => r.json());
+        renderPayments(allPayments);
+        updateSummary(allPayments);
+        renderChart(allPayments);
+      } catch (e) {
+        showPageAlert('danger', 'Failed to load payments.');
+      }
+    }
+
+    function renderPayments(list) {
+      const tbody = document.getElementById('paymentsTableBody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">No payments found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map((p, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${p.resident?.name || '—'}</td>
+          <td class="fw-semibold text-success">₹${parseFloat(p.amount).toLocaleString('en-IN')}</td>
+          <td>${p.paymentDate || '—'}</td>
+          <td>${payStatusBadge(p.paymentStatus)}</td>
+          <td class="text-center">
+            <select class="form-select form-select-sm d-inline-block w-auto" onchange="quickUpdateStatus(${p.paymentId}, this.value)">
+              ${['PENDING','COMPLETED','FAILED','REFUNDED'].map(s =>
+                `<option ${s === p.paymentStatus ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+            <button class="btn btn-sm btn-outline-danger ms-1" onclick="deletePayment(${p.paymentId})">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        </tr>`).join('');
+    }
+
+    function updateSummary(list) {
+      const collected = list.filter(p => p.paymentStatus === 'COMPLETED').reduce((s, p) => s + parseFloat(p.amount), 0);
+      const pending   = list.filter(p => p.paymentStatus === 'PENDING').reduce((s, p) => s + parseFloat(p.amount), 0);
+      const failed    = list.filter(p => p.paymentStatus === 'FAILED').length;
+      document.getElementById('totalCollected').textContent   = '₹' + collected.toLocaleString('en-IN');
+      document.getElementById('totalPending').textContent     = '₹' + pending.toLocaleString('en-IN');
+      document.getElementById('totalTransactions').textContent = list.length;
+      document.getElementById('totalFailed').textContent      = failed;
+    }
+
+    function renderChart(list) {
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const collected = new Array(12).fill(0);
+      const pending   = new Array(12).fill(0);
+
+      list.forEach(p => {
+        if (!p.paymentDate) return;
+        const month = new Date(p.paymentDate).getMonth();
+        if (p.paymentStatus === 'COMPLETED') collected[month] += parseFloat(p.amount);
+        if (p.paymentStatus === 'PENDING')   pending[month]   += parseFloat(p.amount);
+      });
+
+      if (paymentChart) paymentChart.destroy();
+
+      paymentChart = new Chart(document.getElementById('paymentChart'), {
+        type: 'bar',
+        data: {
+          labels: months,
+          datasets: [
+            {
+              label: 'Collected (₹)',
+              data: collected,
+              backgroundColor: 'rgba(25, 135, 84, 0.7)',
+              borderColor: 'rgba(25, 135, 84, 1)',
+              borderWidth: 1,
+              borderRadius: 6
+            },
+            {
+              label: 'Pending (₹)',
+              data: pending,
+              backgroundColor: 'rgba(255, 193, 7, 0.7)',
+              borderColor: 'rgba(255, 193, 7, 1)',
+              borderWidth: 1,
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { position: 'top' },
+            tooltip: {
+              callbacks: {
+                label: ctx => ' ₹' + ctx.raw.toLocaleString('en-IN')
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: val => '₹' + val.toLocaleString('en-IN')
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function payStatusBadge(s) {
+      const map = { PENDING: 'warning', COMPLETED: 'success', FAILED: 'danger', REFUNDED: 'secondary' };
+      return `<span class="badge bg-${map[s] || 'secondary'}">${s}</span>`;
+    }
+
+    function filterPayments() {
+      const status = document.getElementById('statusFilter').value;
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      let filtered = allPayments;
+      if (status) filtered = filtered.filter(p => p.paymentStatus === status);
+      if (search) filtered = filtered.filter(p => p.resident?.name?.toLowerCase().includes(search));
+      renderPayments(filtered);
+    }
+
+    async function loadResidents() {
+      const residents = await fetch(`${API_BASE}/residents`).then(r => r.json());
+      const sel = document.getElementById('payResidentId');
+      sel.innerHTML = '<option value="">-- Select Resident --</option>';
+      residents.forEach(r => {
+        const opt = document.createElement('option');
+        opt.value = r.residentId;
+        opt.textContent = r.name;
+        sel.appendChild(opt);
+      });
+    }
+
+    async function openAddModal() {
+      document.getElementById('payAmount').value = '';
+      document.getElementById('payDate').value   = new Date().toISOString().split('T')[0];
+      document.getElementById('payStatus').value = 'PENDING';
+      await loadResidents();
+    }
+
+    async function savePayment() {
+      const residentId = document.getElementById('payResidentId').value;
+      const amount     = document.getElementById('payAmount').value;
+      if (!residentId || !amount) { alert('Please fill all required fields.'); return; }
+      const payload = {
+        amount:        parseFloat(amount),
+        paymentDate:   document.getElementById('payDate').value || null,
+        paymentStatus: document.getElementById('payStatus').value
+      };
+      try {
+        await fetch(`${API_BASE}/payments?residentId=${residentId}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        bootstrap.Modal.getInstance(document.getElementById('paymentModal')).hide();
+        showPageAlert('success', 'Payment recorded successfully!');
+        loadPayments();
+      } catch (e) { showPageAlert('danger', 'Failed to save payment.'); }
+    }
+
+    async function quickUpdateStatus(id, status) {
+      try {
+        await fetch(`${API_BASE}/payments/${id}/status?status=${status}`, { method: 'PATCH' });
+        showPageAlert('success', 'Payment status updated!');
+        loadPayments();
+      } catch (e) { showPageAlert('danger', 'Update failed.'); }
+    }
+
+    async function deletePayment(id) {
+      if (!confirm('Delete this payment record?')) return;
+      try {
+        await fetch(`${API_BASE}/payments/${id}`, { method: 'DELETE' });
+        showPageAlert('success', 'Payment deleted.');
+        loadPayments();
+      } catch (e) { showPageAlert('danger', 'Delete failed.'); }
+    }
+
+    function showPageAlert(type, msg) {
+      const c = document.getElementById('alert-container');
+      c.innerHTML = `
+        <div class="alert alert-${type} alert-dismissible fade show">${msg}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>`;
+    }
+
+    loadPayments();
+  </script>
+</body>
+</html>

@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Notifications – Hostel Management System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="dashboard.html"><i class="bi bi-building me-2"></i>Hostel Management</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" href="dashboard.html"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="rooms.html"><i class="bi bi-door-open me-1"></i>Rooms</a></li>
+          <li class="nav-item"><a class="nav-link" href="residents.html"><i class="bi bi-people me-1"></i>Residents</a></li>
+          <li class="nav-item"><a class="nav-link" href="payments.html"><i class="bi bi-credit-card me-1"></i>Payments</a></li>
+          <li class="nav-item"><a class="nav-link" href="complaints.html"><i class="bi bi-exclamation-circle me-1"></i>Complaints</a></li>
+          <li class="nav-item"><a class="nav-link active" href="notifications.html"><i class="bi bi-bell me-1"></i>Notifications</a></li>
+          <li class="nav-item"><a class="nav-link" href="admin.html"><i class="bi bi-shield-lock me-1"></i>Admins</a></li>
+        </ul>
+        <div class="d-flex align-items-center text-white">
+          <i class="bi bi-person-circle me-2 fs-5"></i>
+          <span id="adminName" class="me-3 fw-semibold"></span>
+          <button class="btn btn-outline-light btn-sm" onclick="logout()"><i class="bi bi-box-arrow-right me-1"></i>Logout</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid mt-4 px-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="fw-bold mb-0"><i class="bi bi-bell me-2 text-primary"></i>Broadcast Notifications</h4>
+    </div>
+
+    <div id="alert-container"></div>
+
+    <div class="row g-4">
+
+      <!-- LEFT — Compose Form -->
+      <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white fw-semibold border-bottom">
+            <i class="bi bi-envelope-fill me-2 text-primary"></i>Compose Notification
+          </div>
+          <div class="card-body">
+
+            <!-- Notification Type -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Notification Type <span class="text-danger">*</span></label>
+              <div class="row g-2" id="typeCards">
+                <div class="col-6 col-md-3">
+                  <div class="type-card selected" data-type="ANNOUNCEMENT" onclick="selectType(this)">
+                    <i class="bi bi-megaphone-fill fs-4 text-primary"></i>
+                    <div class="mt-1 small fw-semibold">Announcement</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="type-card" data-type="PAYMENT" onclick="selectType(this)">
+                    <i class="bi bi-credit-card-fill fs-4 text-warning"></i>
+                    <div class="mt-1 small fw-semibold">Payment Reminder</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="type-card" data-type="MAINTENANCE" onclick="selectType(this)">
+                    <i class="bi bi-tools fs-4 text-danger"></i>
+                    <div class="mt-1 small fw-semibold">Maintenance Alert</div>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="type-card" data-type="GENERAL" onclick="selectType(this)">
+                    <i class="bi bi-info-circle-fill fs-4 text-success"></i>
+                    <div class="mt-1 small fw-semibold">General Info</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recipients Filter -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Send To <span class="text-danger">*</span></label>
+              <select class="form-select" id="recipientFilter" onchange="onFilterChange()">
+                <option value="ALL">📢 All Residents</option>
+                <option value="ROOM">🚪 Specific Room</option>
+                <option value="PAYMENT_PENDING">💳 Residents with Pending Payments</option>
+              </select>
+            </div>
+
+            <!-- Room filter (shown only when ROOM selected) -->
+            <div class="mb-3 d-none" id="roomFilterGroup">
+              <label class="form-label fw-semibold">Select Room <span class="text-danger">*</span></label>
+              <select class="form-select" id="roomFilter">
+                <option value="">-- Select Room --</option>
+              </select>
+            </div>
+
+            <!-- Subject -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Subject <span class="text-danger">*</span></label>
+              <input type="text" id="notifSubject" class="form-control" placeholder="e.g. Important Notice – Hostel Management"/>
+            </div>
+
+            <!-- Message -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Message <span class="text-danger">*</span></label>
+              <textarea id="notifMessage" class="form-control" rows="6"
+                placeholder="Type your message here..."></textarea>
+              <div class="form-text text-muted">
+                <i class="bi bi-info-circle me-1"></i>
+                The resident's name will be added automatically at the beginning of each email.
+              </div>
+            </div>
+
+            <!-- Quick Templates -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Quick Templates</label>
+              <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-sm btn-outline-primary" onclick="useTemplate('payment')">
+                  <i class="bi bi-credit-card me-1"></i>Payment Due
+                </button>
+                <button class="btn btn-sm btn-outline-warning" onclick="useTemplate('maintenance')">
+                  <i class="bi bi-tools me-1"></i>Water/Power Cut
+                </button>
+                <button class="btn btn-sm btn-outline-danger" onclick="useTemplate('rules')">
+                  <i class="bi bi-exclamation-triangle me-1"></i>Rules Reminder
+                </button>
+                <button class="btn btn-sm btn-outline-success" onclick="useTemplate('event')">
+                  <i class="bi bi-calendar-event me-1"></i>Event Notice
+                </button>
+                <button class="btn btn-sm btn-outline-info" onclick="useTemplate('holiday')">
+                  <i class="bi bi-house-door me-1"></i>Holiday Notice
+                </button>
+              </div>
+            </div>
+
+            <!-- Preview & Send buttons -->
+            <div class="d-flex gap-3">
+              <button class="btn btn-outline-secondary" onclick="previewNotification()">
+                <i class="bi bi-eye me-1"></i>Preview
+              </button>
+              <button class="btn btn-primary px-4" id="sendBtn" onclick="sendNotification()">
+                <span id="sendSpinner" class="spinner-border spinner-border-sm me-2 d-none"></span>
+                <i class="bi bi-send-fill me-1"></i>Send Notification
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT — Info & History -->
+      <div class="col-lg-5">
+
+        <!-- Recipient Preview -->
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-header bg-white fw-semibold border-bottom">
+            <i class="bi bi-people-fill me-2 text-success"></i>Recipients Preview
+          </div>
+          <div class="card-body">
+            <div id="recipientsList">
+              <div class="text-center text-muted py-3">
+                <i class="bi bi-people fs-2 d-block mb-2"></i>
+                Select a filter to preview recipients
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sent History -->
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white fw-semibold border-bottom">
+            <i class="bi bi-clock-history me-2 text-warning"></i>Recent Notifications
+          </div>
+          <div class="card-body p-0">
+            <div id="historyList">
+              <div class="text-center text-muted py-4">
+                <i class="bi bi-bell-slash fs-2 d-block mb-2"></i>
+                <small>No notifications sent yet</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preview Modal -->
+  <div class="modal fade" id="previewModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title"><i class="bi bi-envelope me-2"></i>Email Preview</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="border rounded p-4 bg-light">
+            <div class="mb-3 pb-3 border-bottom">
+              <div class="text-muted small mb-1">To:</div>
+              <div class="fw-semibold" id="previewTo">Selected residents</div>
+            </div>
+            <div class="mb-3 pb-3 border-bottom">
+              <div class="text-muted small mb-1">Subject:</div>
+              <div class="fw-semibold" id="previewSubject"></div>
+            </div>
+            <div>
+              <div class="text-muted small mb-2">Message:</div>
+              <div id="previewBody" style="white-space:pre-line; line-height:1.8;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button class="btn btn-primary" onclick="sendNotification(); bootstrap.Modal.getInstance(document.getElementById('previewModal')).hide();">
+            <i class="bi bi-send-fill me-1"></i>Send Now
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .type-card {
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #fff;
+    }
+    .type-card:hover { border-color: #0d6efd; background: #f0f4ff; }
+    .type-card.selected { border-color: #0d6efd; background: #eff6ff; }
+
+    .recipient-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid #f3f4f6;
+      font-size: 13px;
+    }
+    .recipient-item:last-child { border-bottom: none; }
+    .recipient-avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0d6efd, #6610f2);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 12px; font-weight: 600; flex-shrink: 0;
+    }
+
+    .history-item {
+      padding: 12px 16px;
+      border-bottom: 1px solid #f3f4f6;
+      font-size: 13px;
+    }
+    .history-item:last-child { border-bottom: none; }
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    checkAuth();
+    document.getElementById('adminName').textContent = sessionStorage.getItem('adminName') || 'Admin';
+
+    let allResidents  = [];
+    let selectedType  = 'ANNOUNCEMENT';
+    let notifHistory  = [];
+
+    const templates = {
+      payment: {
+        subject: 'Payment Reminder – Hostel Management',
+        message: 'This is a gentle reminder that your hostel fee payment is due. Kindly clear your pending dues at the earliest to avoid any inconvenience.\n\nPlease visit the hostel office or contact admin for further details.\n\nThank you for your cooperation.'
+      },
+      maintenance: {
+        subject: 'Maintenance Alert – Water/Power Interruption',
+        message: 'We would like to inform you that there will be a scheduled maintenance work in the hostel premises.\n\nService may be interrupted during this period. We apologize for the inconvenience caused and appreciate your understanding.\n\nFor any urgent queries, please contact the hostel office.'
+      },
+      rules: {
+        subject: 'Important – Hostel Rules Reminder',
+        message: 'This is a reminder to all residents to kindly follow the hostel rules and regulations:\n\n1. Maintain silence during study hours (9 PM – 6 AM)\n2. Visitors are allowed only during visiting hours\n3. Keep your rooms and common areas clean\n4. Report any maintenance issues to the admin\n\nYour cooperation is highly appreciated.'
+      },
+      event: {
+        subject: 'Event Notice – Hostel Management',
+        message: 'We are pleased to inform you about an upcoming event at the hostel.\n\nKindly make note of the date and time and participate actively.\n\nFor more details, please contact the hostel office or speak to the admin.\n\nLooking forward to your participation!'
+      },
+      holiday: {
+        subject: 'Holiday Notice – Hostel Management',
+        message: 'This is to inform all residents about the upcoming holiday.\n\nThe hostel office will remain closed during this period. For any urgent matters, please contact the emergency number provided at the notice board.\n\nWe wish you a pleasant holiday. Please ensure the safety of your belongings.'
+      }
+    };
+
+    function useTemplate(type) {
+      const t = templates[type];
+      document.getElementById('notifSubject').value = t.subject;
+      document.getElementById('notifMessage').value = t.message;
+    }
+
+    function selectType(card) {
+      document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      selectedType = card.dataset.type;
+    }
+
+    async function onFilterChange() {
+      const filter = document.getElementById('recipientFilter').value;
+      const roomGroup = document.getElementById('roomFilterGroup');
+      if (filter === 'ROOM') {
+        roomGroup.classList.remove('d-none');
+        await loadRooms();
+      } else {
+        roomGroup.classList.add('d-none');
+      }
+      await loadRecipientPreview();
+    }
+
+    async function loadRooms() {
+      try {
+        const rooms = await fetch(`${API_BASE}/notifications/rooms`).then(r => r.json());
+        const sel = document.getElementById('roomFilter');
+        sel.innerHTML = '<option value="">-- Select Room --</option>';
+        rooms.forEach(r => {
+          const opt = document.createElement('option');
+          opt.value = r; opt.textContent = 'Room ' + r;
+          sel.appendChild(opt);
+        });
+        sel.addEventListener('change', loadRecipientPreview);
+      } catch(e) { console.error('Failed to load rooms'); }
+    }
+
+    async function loadRecipientPreview() {
+      const filter      = document.getElementById('recipientFilter').value;
+      const roomVal     = document.getElementById('roomFilter').value;
+      const container   = document.getElementById('recipientsList');
+
+      try {
+        allResidents = await fetch(`${API_BASE}/residents`).then(r => r.json());
+        let filtered = [];
+
+        if (filter === 'ALL') {
+          filtered = allResidents;
+        } else if (filter === 'ROOM' && roomVal) {
+          filtered = allResidents.filter(r => r.room && r.room.roomNumber === roomVal);
+        } else if (filter === 'PAYMENT_PENDING') {
+          const payments = await fetch(`${API_BASE}/payments/status/PENDING`).then(r => r.json());
+          const pendingIds = new Set(payments.map(p => p.resident?.residentId));
+          filtered = allResidents.filter(r => pendingIds.has(r.residentId));
+        }
+
+        if (!filtered.length) {
+          container.innerHTML = '<div class="text-center text-muted py-3"><i class="bi bi-person-x fs-2 d-block mb-2"></i><small>No residents match this filter</small></div>';
+          return;
+        }
+
+        container.innerHTML = `
+          <div class="d-flex justify-content-between align-items-center mb-2 px-1">
+            <small class="text-muted">${filtered.length} recipient(s) selected</small>
+            <span class="badge bg-primary">${filtered.length}</span>
+          </div>
+          <div style="max-height:220px;overflow-y:auto;">
+            ${filtered.map(r => `
+              <div class="recipient-item">
+                <div class="recipient-avatar">${r.name.charAt(0).toUpperCase()}</div>
+                <div>
+                  <div class="fw-semibold">${r.name}</div>
+                  <div class="text-muted" style="font-size:11px">${r.email}</div>
+                </div>
+                ${r.room ? `<span class="badge bg-light text-dark border ms-auto">${r.room.roomNumber}</span>` : ''}
+              </div>`).join('')}
+          </div>`;
+      } catch(e) {
+        container.innerHTML = '<div class="text-danger small p-2">Failed to load recipients</div>';
+      }
+    }
+
+    function previewNotification() {
+      const subject = document.getElementById('notifSubject').value.trim();
+      const message = document.getElementById('notifMessage').value.trim();
+      const filter  = document.getElementById('recipientFilter').value;
+
+      if (!subject || !message) { alert('Please fill in Subject and Message first.'); return; }
+
+      const filterLabel = { ALL: 'All Residents', ROOM: 'Room ' + document.getElementById('roomFilter').value, PAYMENT_PENDING: 'Residents with Pending Payments' };
+      document.getElementById('previewTo').textContent      = filterLabel[filter] || 'Selected Residents';
+      document.getElementById('previewSubject').textContent = subject;
+      document.getElementById('previewBody').textContent    =
+        `Dear [Resident Name],\n\n${message}\n\n-----------------------------------\nThis is an official notification from\nHostel Management System.\nPlease do not reply to this email.\n-----------------------------------`;
+
+      new bootstrap.Modal(document.getElementById('previewModal')).show();
+    }
+
+    async function sendNotification() {
+      const subject     = document.getElementById('notifSubject').value.trim();
+      const message     = document.getElementById('notifMessage').value.trim();
+      const filter      = document.getElementById('recipientFilter').value;
+      const roomVal     = document.getElementById('roomFilter').value;
+      const sendBtn     = document.getElementById('sendBtn');
+      const sendSpinner = document.getElementById('sendSpinner');
+
+      if (!subject || !message) { alert('Please fill in Subject and Message.'); return; }
+      if (filter === 'ROOM' && !roomVal) { alert('Please select a room.'); return; }
+
+      sendBtn.disabled = true;
+      sendSpinner.classList.remove('d-none');
+
+      const payload = {
+        subject:     subject,
+        message:     message,
+        type:        filter,
+        filterValue: roomVal || null
+      };
+
+      try {
+        const res  = await fetch(`${API_BASE}/notifications/send`, {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          showPageAlert('success', `<i class="bi bi-check-circle me-2"></i>Successfully sent to <strong>${data.successCount}</strong> resident(s)!`);
+          addToHistory(subject, filter, roomVal, data.successCount, data.sentTo);
+          // Clear form
+          document.getElementById('notifSubject').value = '';
+          document.getElementById('notifMessage').value = '';
+        } else {
+          showPageAlert('danger', `<i class="bi bi-x-circle me-2"></i>${data.message}`);
+        }
+      } catch(e) {
+        showPageAlert('danger', '<i class="bi bi-x-circle me-2"></i>Failed to send. Make sure backend is running.');
+      } finally {
+        sendBtn.disabled = false;
+        sendSpinner.classList.add('d-none');
+      }
+    }
+
+    function addToHistory(subject, filter, room, count, sentTo) {
+      const filterLabel = { ALL: 'All Residents', ROOM: 'Room ' + room, PAYMENT_PENDING: 'Pending Payment Residents' };
+      const now = new Date().toLocaleString('en-IN');
+      notifHistory.unshift({ subject, filter: filterLabel[filter], count, sentTo, time: now });
+
+      const container = document.getElementById('historyList');
+      container.innerHTML = notifHistory.map(h => `
+        <div class="history-item">
+          <div class="d-flex justify-content-between align-items-start">
+            <div class="fw-semibold">${h.subject}</div>
+            <span class="badge bg-success ms-2">${h.count} sent</span>
+          </div>
+          <div class="text-muted mt-1" style="font-size:11px">
+            <i class="bi bi-people me-1"></i>${h.filter} &nbsp;|&nbsp;
+            <i class="bi bi-clock me-1"></i>${h.time}
+          </div>
+        </div>`).join('');
+    }
+
+    function showPageAlert(type, msg) {
+      const c = document.getElementById('alert-container');
+      c.innerHTML = `
+        <div class="alert alert-${type} alert-dismissible fade show">
+          ${msg}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>`;
+      setTimeout(() => {
+        const el = c.querySelector('.alert');
+        if (el) bootstrap.Alert.getOrCreateInstance(el).close();
+      }, 6000);
+    }
+
+    // Load recipients on page load
+    loadRecipientPreview();
+  </script>
+</body>
+</html>

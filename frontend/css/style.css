@@ -1,0 +1,337 @@
+/* =============================================
+   Hostel Management System - Global Styles
+   ============================================= */
+
+:root {
+  --primary: #0d6efd;
+  --bg-light: #f8f9fa;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--bg-light);
+  color: #212529;
+  animation: fadeIn .25s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Login Page ─────────────────────────────── */
+.login-page {
+  background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+  min-height: 100vh;
+}
+
+.login-card {
+  border-radius: 16px;
+  border: none;
+  background: #fff;
+}
+
+.login-icon {
+  width: 72px;
+  height: 72px;
+  background: #e8f0fe;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+/* ── Navbar ─────────────────────────────────── */
+.navbar {
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+
+.navbar-brand {
+  font-size: 1.1rem;
+  letter-spacing: .3px;
+}
+
+.navbar-nav .nav-link.active {
+  border-bottom: 2px solid rgba(255,255,255,.8);
+  padding-bottom: 2px;
+}
+
+/* ── Stat Cards ─────────────────────────────── */
+.stat-card {
+  border-radius: 12px;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(0,0,0,.1) !important;
+}
+
+.stat-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ── Quick-Link Cards ───────────────────────── */
+.quick-link-card {
+  border-radius: 12px;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.quick-link-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0,0,0,.12) !important;
+}
+
+/* ── Tables ─────────────────────────────────── */
+.table thead th {
+  font-size: .82rem;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  color: #6c757d;
+  border-bottom-width: 1px;
+}
+
+.table tbody tr:hover {
+  background-color: #f0f4ff;
+}
+
+/* ── Modals ─────────────────────────────────── */
+.modal-content {
+  border-radius: 14px;
+  border: none;
+}
+
+.modal-header {
+  border-radius: 14px 14px 0 0;
+}
+
+.modal-backdrop.show { opacity: .45; }
+
+/* ── Badges ─────────────────────────────────── */
+.badge {
+  font-size: .75rem;
+  padding: .35em .65em;
+  border-radius: 6px;
+  font-weight: 600;
+  letter-spacing: .3px;
+}
+
+/* ── Cards ──────────────────────────────────── */
+.card {
+  border-radius: 12px;
+}
+
+/* ── Form Controls ──────────────────────────── */
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 .2rem rgba(13,110,253,.15);
+}
+
+.input-group-text {
+  background: #f8f9fa;
+  border-color: #dee2e6;
+  color: #6c757d;
+}
+
+.input-group:focus-within .input-group-text {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* ── Buttons ────────────────────────────────── */
+.btn {
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.btn-sm { border-radius: 6px; }
+
+/* ── Alerts ─────────────────────────────────── */
+.alert {
+  border-radius: 10px;
+  border: none;
+}
+
+/* ── Empty State ────────────────────────────── */
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: #adb5bd;
+}
+
+.empty-state i {
+  font-size: 3rem;
+  margin-bottom: .75rem;
+  display: block;
+}
+
+/* ── Table action buttons ───────────────────── */
+.table td .btn + .btn { margin-left: .25rem; }
+
+/* ── Scrollable tables ──────────────────────── */
+.table-responsive { border-radius: 8px; }
+
+/* ── Admin avatar ───────────────────────────── */
+.admin-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0d6efd, #6610f2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+/* =============================================
+   MOBILE RESPONSIVE STYLES
+   ============================================= */
+
+/* ── Small screens (max 576px) ──────────────── */
+@media (max-width: 576px) {
+
+  /* Reduce padding */
+  .container-fluid.px-4 {
+    padding-left: .75rem !important;
+    padding-right: .75rem !important;
+  }
+
+  /* Stack stat cards vertically */
+  .stat-card .card-body {
+    flex-direction: row;
+    gap: 10px;
+  }
+
+  .stat-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* Smaller headings */
+  h4.fw-bold { font-size: 1.1rem; }
+
+  /* Full width buttons on mobile */
+  .d-flex.justify-content-between {
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start !important;
+  }
+
+  .d-flex.justify-content-between .btn {
+    width: 100%;
+  }
+
+  /* Table font size */
+  .table { font-size: .85rem; }
+
+  /* Hide less important columns on mobile */
+  .table .d-none-mobile { display: none !important; }
+
+  /* Login card full width */
+  .login-card { margin: 1rem; }
+
+  /* Navbar brand font */
+  .navbar-brand { font-size: .95rem; }
+
+  /* Modal full screen on mobile */
+  .modal-dialog {
+    margin: .5rem;
+    max-width: calc(100% - 1rem);
+  }
+}
+
+/* ── Medium screens (max 768px) ─────────────── */
+@media (max-width: 768px) {
+
+  .container-fluid.px-4 {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+
+  /* Stack summary cards in 2 columns */
+  .row.g-3 .col-sm-3 {
+    flex: 0 0 50%;
+    max-width: 50%;
+  }
+
+  /* Chart height on tablet */
+  #paymentChart { height: 200px !important; }
+
+  /* Reduce table padding */
+  .table td, .table th {
+    padding: .5rem .6rem;
+  }
+
+  /* Navbar collapse adjustments */
+  .navbar-collapse {
+    background: rgba(0,0,0,.15);
+    border-radius: 8px;
+    padding: .5rem;
+    margin-top: .5rem;
+  }
+
+  .navbar-nav .nav-link {
+    padding: .4rem .75rem;
+    border-radius: 6px;
+  }
+
+  .navbar-nav .nav-link:hover {
+    background: rgba(255,255,255,.1);
+  }
+
+  /* Admin info in navbar */
+  .navbar .d-flex.align-items-center {
+    margin-top: .5rem;
+    padding-top: .5rem;
+    border-top: 1px solid rgba(255,255,255,.2);
+  }
+}
+
+/* ── Large screens (min 992px) ──────────────── */
+@media (min-width: 992px) {
+  .container-fluid.px-4 {
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
+  }
+}
+
+/* =============================================
+   PRINT STYLES
+   ============================================= */
+@media print {
+  nav,
+  .btn,
+  select,
+  #alert-container,
+  .navbar,
+  .modal { display: none !important; }
+
+  body { background: white !important; }
+
+  .card {
+    border: 1px solid #ddd !important;
+    box-shadow: none !important;
+  }
+
+  .table { font-size: 12px; }
+
+  #printHeader { display: block !important; }
+
+  @page {
+    margin: 1cm;
+    size: A4;
+  }
+}

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Login – Hostel Management System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f4f8;
+    }
+
+    /* ── Left panel — brand side ── */
+    .left-panel {
+      flex: 1;
+      background: linear-gradient(150deg, #0d1b2a 0%, #1b2838 50%, #162032 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 3rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle grid pattern overlay */
+    .left-panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* Accent glow top right */
+    .left-panel::after {
+      content: '';
+      position: absolute;
+      top: -80px;
+      right: -80px;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(59,130,246,0.15) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .brand-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      max-width: 380px;
+    }
+
+    .brand-icon {
+      width: 90px;
+      height: 90px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 2rem;
+      box-shadow: 0 8px 32px rgba(59,130,246,0.3);
+    }
+
+    .brand-title {
+      color: #fff;
+      font-size: 1.9rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-title span { color: #3b82f6; }
+
+    .brand-desc {
+      color: rgba(255,255,255,0.45);
+      font-size: 0.9rem;
+      line-height: 1.7;
+      margin-bottom: 2.5rem;
+    }
+
+    /* Feature list */
+    .feature-list { text-align: left; width: 100%; }
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.65);
+      font-size: 0.85rem;
+    }
+    .feature-item:last-child { border-bottom: none; }
+    .feature-dot {
+      width: 8px; height: 8px;
+      background: #3b82f6;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Bottom tagline */
+    .tagline {
+      position: absolute;
+      bottom: 2rem;
+      left: 0; right: 0;
+      text-align: center;
+      color: rgba(255,255,255,0.2);
+      font-size: 0.75rem;
+      z-index: 1;
+    }
+
+    /* ── Right panel — form side ── */
+    .right-panel {
+      width: 460px;
+      flex-shrink: 0;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 3rem 3rem;
+      box-shadow: -4px 0 30px rgba(0,0,0,0.08);
+    }
+
+    .form-header { margin-bottom: 2rem; }
+    .form-header .greeting { color: #6b7280; font-size: 0.9rem; margin-bottom: 0.4rem; }
+    .form-header h2 { color: #111827; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.5px; }
+    .form-header p { color: #9ca3af; font-size: 0.85rem; margin-top: 0.4rem; }
+
+    .form-label { font-weight: 600; color: #374151; font-size: 0.83rem; margin-bottom: 6px; }
+
+    .form-control {
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 0.65rem 0.9rem;
+      font-size: 0.92rem;
+      color: #111827;
+      transition: all 0.2s;
+    }
+    .form-control:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+    }
+    .form-control::placeholder { color: #d1d5db; }
+
+    .input-group-text {
+      background: #f9fafb;
+      border: 1.5px solid #e5e7eb;
+      border-right: none;
+      border-radius: 10px 0 0 10px;
+      color: #9ca3af;
+    }
+    .input-group .form-control { border-left: none; border-radius: 0 10px 10px 0; }
+    .input-group .form-control:focus { border-color: #3b82f6; }
+    .input-group:focus-within .input-group-text { border-color: #3b82f6; color: #3b82f6; }
+
+    .btn-toggle {
+      background: #f9fafb;
+      border: 1.5px solid #e5e7eb;
+      border-left: none;
+      border-radius: 0 10px 10px 0;
+      color: #9ca3af;
+      padding: 0 0.85rem;
+    }
+    .btn-toggle:hover { background: #f3f4f6; color: #374151; }
+
+    .btn-login {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 0.75rem;
+      width: 100%;
+      margin-top: 0.5rem;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+    }
+    .btn-login:hover {
+      background: linear-gradient(135deg, #1d4ed8, #1e40af);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(37,99,235,0.35);
+      color: #fff;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 1.5rem 0;
+      color: #d1d5db;
+      font-size: 0.8rem;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px; background: #e5e7eb;
+    }
+
+    .resident-link-btn {
+      display: block;
+      text-align: center;
+      padding: 0.65rem;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      color: #374151;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .resident-link-btn:hover {
+      border-color: #3b82f6;
+      color: #2563eb;
+      background: #eff6ff;
+    }
+    .resident-link-btn i { margin-right: 6px; }
+
+    #alert-box { border-radius: 10px; font-size: 0.85rem; margin-bottom: 1rem; }
+
+    .copyright-right {
+      margin-top: 2rem;
+      color: #d1d5db;
+      font-size: 0.75rem;
+      text-align: center;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .left-panel { display: none; }
+      .right-panel { width: 100%; padding: 2rem 1.5rem; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+    <div class="brand-content">
+      <div class="brand-icon">
+        <i class="bi bi-building text-white" style="font-size:2.2rem"></i>
+      </div>
+      <div class="brand-title">Hostel <span>Management</span> System</div>
+      <div class="brand-desc">
+        A centralized platform to manage rooms, residents, payments, and complaints — all in one place.
+      </div>
+      <div class="feature-list">
+        <div class="feature-item"><div class="feature-dot"></div> Room allocation & availability tracking</div>
+        <div class="feature-item"><div class="feature-dot"></div> Resident registration & management</div>
+        <div class="feature-item"><div class="feature-dot"></div> Payment recording & monthly reports</div>
+        <div class="feature-item"><div class="feature-dot"></div> Complaint management with email alerts</div>
+        <div class="feature-item"><div class="feature-dot"></div> Resident self-service portal</div>
+      </div>
+    </div>
+    <div class="tagline">&copy; 2026 Hostel Management System</div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <div class="form-header">
+      <div class="greeting">Welcome back 👋</div>
+      <h2>Admin Sign In</h2>
+      <p>Enter your credentials to access the admin dashboard</p>
+    </div>
+
+    <div id="alert-box" class="d-none"></div>
+
+    <form id="loginForm" novalidate>
+      <div class="mb-3">
+        <label class="form-label">Email Address</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
+          <input type="email" id="email" class="form-control" placeholder="admin@hostel.com" required/>
+        </div>
+      </div>
+      <div class="mb-4">
+        <label class="form-label">Password</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+          <input type="password" id="password" class="form-control" placeholder="Enter your password" required/>
+          <button class="btn btn-toggle" type="button" id="togglePassword">
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+      </div>
+      <button type="submit" class="btn-login" id="loginBtn">
+        <span id="loginSpinner" class="spinner-border spinner-border-sm me-2 d-none"></span>
+        Sign In to Dashboard
+      </button>
+    </form>
+
+    <div class="divider">or</div>
+
+    <a href="resident-login.html" class="resident-link-btn">
+      <i class="bi bi-person-fill"></i>Sign in as Resident instead
+    </a>
+
+    <div class="copyright-right">&copy; 2024 Hostel Management System. All rights reserved.</div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const API_BASE = 'http://localhost:8080/api';
+
+    document.getElementById('togglePassword').addEventListener('click', function () {
+      const pwd = document.getElementById('password'), icon = this.querySelector('i');
+      if (pwd.type === 'password') { pwd.type = 'text'; icon.classList.replace('bi-eye','bi-eye-slash'); }
+      else { pwd.type = 'password'; icon.classList.replace('bi-eye-slash','bi-eye'); }
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const email    = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const btn      = document.getElementById('loginBtn');
+      const spinner  = document.getElementById('loginSpinner');
+      const alertBox = document.getElementById('alert-box');
+      btn.disabled = true; spinner.classList.remove('d-none'); alertBox.className = 'd-none';
+      try {
+        const res  = await fetch(`${API_BASE}/admin/login`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email,password}) });
+        const data = await res.json();
+        if (data.success) {
+          sessionStorage.setItem('adminName', data.name);
+          sessionStorage.setItem('adminId',   data.adminId);
+          window.location.href = 'dashboard.html';
+        } else {
+          alertBox.className = 'alert alert-danger';
+          alertBox.innerHTML = '<i class="bi bi-exclamation-circle me-2"></i>' + (data.message || 'Invalid email or password');
+        }
+      } catch(err) {
+        alertBox.className = 'alert alert-danger';
+        alertBox.innerHTML = '<i class="bi bi-exclamation-circle me-2"></i>Server error. Make sure backend is running.';
+      } finally { btn.disabled = false; spinner.classList.add('d-none'); }
+    });
+  </script>
+</body>
+</html>
